@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi Interaktif - Verifikasi BT & SU</title>
+    <!-- Memuat Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icon Library: Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- MEMUAT FILE CSS EKSTERNAL -->
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="overflow-hidden">
+
+    <!-- UIX UPGRADE: Progress Bar -->
+    <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Kontainer Utama Aplikasi -->
+    <div id="app" class="relative w-full h-screen flex flex-col justify-center items-center p-4 sm:p-8">
+
+        <!-- "Panggung" untuk menampilkan konten slide -->
+        <main id="slide-stage" class="w-full max-w-5xl h-full flex justify-center items-center">
+            <!-- Konten slide akan dimuat di sini oleh JavaScript -->
+        </main>
+
+        <!-- Navigasi Slide -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20">
+            <button id="prev-slide-btn" class="p-3 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: var(--bg-tertiary);">
+                <i class="ph ph-arrow-left text-2xl"></i>
+            </button>
+            <!-- FITUR BARU: Tombol Autoplay -->
+            <button id="autoplay-btn" class="p-3 rounded-full transition-colors" style="background-color: var(--bg-tertiary);">
+                <i id="autoplay-icon" class="ph ph-play text-2xl"></i>
+            </button>
+            <div id="slide-counter" class="text-lg font-medium" style="color: var(--text-secondary);">1 / 17</div>
+            <button id="next-slide-btn" class="p-3 rounded-full transition-colors" style="background-color: var(--bg-tertiary);">
+                <i class="ph ph-arrow-right text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- Kontrol Audio (TTS) -->
+        <div class="absolute bottom-8 right-8 z-20">
+             <button id="play-narration-btn" class="text-white px-6 py-3 rounded-full transition-colors flex items-center gap-2 font-semibold" style="background-color: var(--accent-primary);">
+                <i class="ph-fill ph-play-circle text-2xl"></i>
+                <span>Putar Narasi</span>
+            </button>
+        </div>
+
+        <!-- Kontrol Kustomisasi & Panel Pengaturan -->
+        <div class="absolute top-8 right-8 z-20">
+            <button id="settings-btn" class="p-3 rounded-full transition-colors" style="background-color: var(--bg-tertiary);">
+                <i class="ph ph-gear text-2xl"></i>
+            </button>
+            <!-- Panel Pengaturan -->
+            <div id="settings-panel" class="hidden absolute top-full right-0 mt-2 w-72 border rounded-lg shadow-lg p-4" style="background-color: var(--bg-secondary); border-color: var(--border-primary);">
+                <h3 class="text-lg font-semibold mb-4">Pengaturan</h3>
+
+                <!-- UIX UPGRADE: Theme Manager -->
+                <div class="mb-4">
+                    <span class="text-sm font-medium" style="color: var(--text-secondary);">Tema Tampilan</span>
+                    <div class="flex items-center gap-2 mt-2">
+                        <button data-theme="theme-dark" class="theme-btn w-8 h-8 rounded-full bg-slate-900 border-2 border-slate-500"></button>
+                        <button data-theme="theme-light" class="theme-btn w-8 h-8 rounded-full bg-slate-100 border-2 border-slate-300"></button>
+                        <button data-theme="theme-blue" class="theme-btn w-8 h-8 rounded-full bg-blue-900 border-2 border-blue-500"></button>
+                    </div>
+                </div>
+
+                <!-- Toggle TTS Mode -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium" style="color: var(--text-secondary);">Mode Panggilan AI (TTS)</span>
+                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="tts-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                        <label for="tts-toggle" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer" style="background-color: var(--bg-tertiary);">
+                            <span class="toggle-ball absolute inset-y-0 left-0 w-6 h-6 bg-white rounded-full shadow-md transform transition-transform duration-300 ease-in-out"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- FITUR BARU: Toggle Edit Mode -->
+                 <div class="flex items-center justify-between">
+                    <span class="text-sm font-medium" style="color: var(--text-secondary);">Mode Edit Audio</span>
+                    <div class="relative inline-block w-10 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="edit-mode-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer"/>
+                        <label for="edit-mode-toggle" class="toggle-label block overflow-hidden h-6 rounded-full cursor-pointer" style="background-color: var(--bg-tertiary);">
+                            <span class="toggle-ball absolute inset-y-0 left-0 w-6 h-6 bg-white rounded-full shadow-md transform transition-transform duration-300 ease-in-out"></span>
+                        </label>
+                    </div>
+                </div>
+                <p id="edit-mode-status-text" class="text-xs mt-1 mb-4" style="color: var(--text-secondary);">Mode edit nonaktif.</p>
+                
+                <!-- Tombol Generate Audio -->
+                <button id="generate-audio-btn" class="w-full text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 font-semibold disabled:cursor-not-allowed" style="background-color: var(--accent-secondary);">
+                    <i class="ph ph-microphone text-xl"></i>
+                    <span>Generate Semua Audio</span>
+                </button>
+                <p class="text-xs mt-1" style="color: var(--text-secondary);">Hanya aktif jika mode AI di atas ON. Hasil akan muncul di Console (F12).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MEMUAT FILE JAVASCRIPT SEBAGAI MODULE -->
+    <script type="module" src="./main.js"></script>
+</body>
+</html>
+

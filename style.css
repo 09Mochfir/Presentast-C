@@ -1,0 +1,126 @@
+/* === UIX UPGRADE: CSS Variables for Theming === */
+:root {
+    --bg-primary: #0f172a; /* slate-900 */
+    --bg-secondary: #1e293b; /* slate-800 */
+    --bg-tertiary: #334155; /* slate-700 */
+    --border-primary: #334155; /* slate-700 */
+    --text-primary: #f8fafc; /* slate-50 */
+    --text-secondary: #94a3b8; /* slate-400 */
+    --accent-primary: #38bdf8; /* sky-500 */
+    --accent-secondary: #0ea5e9; /* sky-600 */
+}
+.theme-light {
+    --bg-primary: #f1f5f9; /* slate-100 */
+    --bg-secondary: #ffffff; /* white */
+    --bg-tertiary: #e2e8f0; /* slate-200 */
+    --border-primary: #cbd5e1; /* slate-300 */
+    --text-primary: #1e293b; /* slate-800 */
+    --text-secondary: #475569; /* slate-600 */
+}
+ .theme-blue {
+    --bg-primary: #1e3a8a; /* blue-900 */
+    --bg-secondary: #1d4ed8; /* blue-700 */
+    --bg-tertiary: #2563eb; /* blue-600 */
+    --border-primary: #3b82f6; /* blue-500 */
+    --text-primary: #eff6ff; /* blue-50 */
+    --text-secondary: #dbeafe; /* blue-100 */
+}
+
+/* Style dasar dan custom animasi */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s, color 0.3s;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Definsi animasi transisi slide */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeOut {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-20px); }
+}
+
+/* Animasi untuk kartu yang fokus */
+@keyframes zoomInFocus {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(1.1); opacity: 1; }
+}
+
+/* Animasi untuk kartu lain yang menghilang */
+@keyframes fadeOutAndShrink {
+    from { transform: scale(1); opacity: 0.7; }
+    to { transform: scale(0.8); opacity: 0; }
+}
+
+/* Kelas helper untuk animasi */
+.slide-content {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+.slide-content.exiting {
+    animation: fadeOut 0.4s ease-in forwards;
+}
+.card-focus {
+    animation: zoomInFocus 0.5s ease-out forwards;
+    z-index: 10;
+}
+.card-blur {
+    animation: fadeOutAndShrink 0.5s ease-out forwards;
+    pointer-events: none;
+}
+
+/* Styling untuk Settings Panel */
+#settings-panel {
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+#settings-panel.hidden {
+    opacity: 0;
+    transform: translateY(-20px);
+    pointer-events: none;
+}
+/* Styling untuk Toggle Switch */
+.toggle-checkbox:checked + .toggle-label {
+    background-color: var(--accent-primary);
+}
+.toggle-checkbox:checked + .toggle-label .toggle-ball {
+    transform: translateX(100%);
+}
+
+/* === UIX UPGRADE: Progress Bar Styling === */
+#progress-bar-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background-color: var(--bg-tertiary);
+}
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    background-color: var(--accent-primary);
+    transition: width 0.4s ease-out;
+}
+/* === FITUR BARU: Styling Tombol Regenerate === */
+.regenerate-btn {
+    display: none; /* Sembunyi by default */
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 9999px;
+    background-color: rgba(0,0,0,0.3);
+    transition: background-color 0.2s;
+}
+.regenerate-btn:hover {
+    background-color: rgba(0,0,0,0.5);
+}
+body.edit-mode .regenerate-btn {
+    display: block; /* Tampil saat edit mode aktif */
+}
